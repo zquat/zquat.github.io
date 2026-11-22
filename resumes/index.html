@@ -22,6 +22,14 @@ h2{font:400 1.3rem/1.2 "Young Serif",Georgia,serif;margin:0}
 .btn.alt{background:transparent;color:var(--gold)}
 .btn:hover{filter:brightness(1.1)}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pair{flex:1 1 10rem;display:flex;gap:.35rem}
+.pair .btn{flex:1 1 auto}
+.copy{flex:0 0 2.75rem;min-height:2.75rem;display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+.copy:hover{background:rgba(218,165,32,.15)}
+.copy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.copy svg{width:1.15rem;height:1.15rem}
+.copy.done{background:var(--gold);color:#111}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style></head>
 <body><main>
 <h1>Resumes</h1>
@@ -35,4 +43,39 @@ h2{font:400 1.3rem/1.2 "Young Serif",Georgia,serif;margin:0}
 <article class="card"><h2>Hospitality</h2><p>Barista, kitchen and floor</p><div class="btns"><a class="btn" href="pdf/Rasmus_Ostlund_Hospitality_EN.pdf" download>English PDF</a><a class="btn alt" href="pdf/Rasmus_Ostlund_Hospitality_ES.pdf" download hreflang="es">PDF en español</a></div></article>
 <article class="card"><h2>Retail &amp; Customer Service</h2><p>Shops, including games and geek culture</p><div class="btns"><a class="btn" href="pdf/Rasmus_Ostlund_Retail_Customer_Service_EN.pdf" download>English PDF</a><a class="btn alt" href="pdf/Rasmus_Ostlund_Retail_Customer_Service_ES.pdf" download hreflang="es">PDF en español</a></div></article>
 </div>
+<p class="sr" id="live" aria-live="polite"></p>
+<script>
+(function(){
+  var LINK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
+  var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var live=document.getElementById('live');
+  function copy(text){
+    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);
+    return new Promise(function(ok,fail){
+      var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');
+      t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+      try{document.execCommand('copy')?ok():fail()}catch(e){fail(e)}finally{t.remove()}
+    });
+  }
+  document.querySelectorAll('.btns a.btn').forEach(function(a){
+    var url=new URL(a.getAttribute('href'),location.href).href;
+    var role=a.closest('.card').querySelector('h2').textContent;
+    var lang=a.hreflang==='es'?'Spanish':'English';
+    var label='Copy link to '+role+' resume ('+lang+')';
+    var pair=document.createElement('span');pair.className='pair';
+    a.parentNode.insertBefore(pair,a);pair.appendChild(a);
+    var b=document.createElement('button');
+    b.type='button';b.className='copy';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=LINK;
+    var timer;
+    b.addEventListener('click',function(){
+      copy(url).then(function(){
+        b.classList.add('done');b.innerHTML=CHECK;b.title='Copied!';live.textContent='Link copied';
+        clearTimeout(timer);
+        timer=setTimeout(function(){b.classList.remove('done');b.innerHTML=LINK;b.title=label;live.textContent=''},1800);
+      },function(){window.prompt('Copy this link:',url)});
+    });
+    pair.appendChild(b);
+  });
+})();
+</script>
 </main></body></html>

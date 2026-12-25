@@ -52,7 +52,7 @@ dialog[open] { display: grid; gap: 12px; }
 dialog h2 { margin: 0; font-size: 17px; }
 dialog label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 dialog input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); }
-#papers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#papers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .danger { color: #b3202a; }
 .danger.sure { background: #b3202a; color: #fff; }
 #toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); width: max-content; max-width: 90vw; padding: 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; pointer-events: none; }

@@ -104,6 +104,14 @@ function drawPaper(c, { w, h, paper }) {
   c.fillStyle = "#b9cfe0";
   if (paper === "lines") for (let y = 72; y < h - 10; y += 36) c.fillRect(0, y, w, 1);
   if (paper === "dots") { c.beginPath(); for (let y = 28; y < h; y += 28) for (let x = 28; x < w; x += 28) { c.moveTo(x + 1.5, y); c.arc(x, y, 1.5, 0, 7); } c.fill(); }
+  if (paper === "week") {   // dots spaced so that seven equal columns meet on them; those dots stand out
+    const n = Math.max(2, Math.round(w / 7 / 28)), gap = w / 7 / n;
+    for (const edge of [false, true]) {
+      c.fillStyle = edge ? "#4f7f9f" : "#b9cfe0"; c.beginPath();
+      for (let i = 1; i < 7 * n; i++) if ((i % n === 0) === edge) for (let y = gap; y < h; y += gap) { const r = edge ? 2.5 : 1.5; c.moveTo(i * gap + r, y); c.arc(i * gap, y, r, 0, 7); }
+      c.fill();
+    }
+  }
 }
 function picture(page, items, scale) {
   const size = { width: Math.round(page.w * scale), height: Math.round(page.h * scale) };

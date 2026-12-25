@@ -250,16 +250,20 @@ canvas.addEventListener("pointerdown", (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch {}
   if (e.pointerType === "touch") {
     if (live && live.type !== "touch" || performance.now() - lastPen < 400) return;   // a resting hand
-    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // With a pencil, one touch is taken for a resting hand. Only two fingers landing together move the page.
+    const now = performance.now();
+    if (!finger && !pinch) for (const [id, t] of touches) if (now - t.since > 300) touches.delete(id);
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY, since: now });
     if (touches.size === 1 && (finger || tool === "text")) return begin(e);
     if (live) cancel();
+    if (!finger && !pinch && touches.size < 2) return;
     startPinch();
     return;
   }
   if (e.button !== 0 && e.pointerType === "mouse") return;
   if (e.pointerType === "pen") {
     lastPen = performance.now();
-    if (!pencilSeen) { pencilSeen = true; finger = false; keep(); toast("Pencil draws. Fingers move and zoom the page."); }
+    if (!pencilSeen) { pencilSeen = true; finger = false; keep(); toast("Pencil draws. Use two fingers to move and zoom the page."); }
   }
   if (live) cancel();
   dropPinch(); touches.clear();
@@ -276,7 +280,7 @@ canvas.addEventListener("pointermove", (e) => {
     return;
   }
   if (!touches.has(e.pointerId) || !pinch) return;
-  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  Object.assign(touches.get(e.pointerId), { x: e.clientX, y: e.clientY });
   const c = centre(), v = pinch.view;
   if (!pinch.moved && Math.hypot(c.cx - pinch.cx, c.cy - pinch.cy) < 8 && Math.abs(c.gap - pinch.gap) < 12) return;
   pinch.moved = true;
@@ -289,6 +293,8 @@ function lift(e) {
   const known = touches.delete(e.pointerId);
   if (live && e.pointerId === live.id) return e.type === "pointercancel" ? cancel() : end(e);
   if (!known || !pinch) return;
+  // The iPad cancels a hand's touches when the pencil lands: put the page back where it was.
+  if (e.type === "pointercancel") { dropPinch(); touches.clear(); return; }
   if (touches.size) return startPinch();
   const p = pinch; pinch = null;
   if (!p.moved) {   // two fingers undo, three redo

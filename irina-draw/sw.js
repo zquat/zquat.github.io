@@ -1,6 +1,6 @@
 // Keeps the whole app on the device so it opens without a connection.
 // Raise VERSION with every release: the new files are fetched as one set.
-const VERSION = "1";
+const VERSION = "2";
 const CACHE = "irina-draw-" + VERSION;
 const FILES = ["./", "style.css", "app.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-512.png"];
 
